@@ -16,6 +16,18 @@
     <nav class="navbar navbar-dark bg-dark mb-4">
         <div class="container">
             <a class="navbar-brand" href="{{ route('todos.index') }}">{{ config('app.name') }}</a>
+            <div class="d-flex align-items-center gap-3">
+                @auth
+                    <span class="navbar-text">{{ Auth::user()->name }}</span>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-light btn-sm">ログアウト</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-outline-light btn-sm">ログイン</a>
+                    <a href="{{ route('register') }}" class="btn btn-light btn-sm">新規登録</a>
+                @endauth
+            </div>
         </div>
     </nav>
 

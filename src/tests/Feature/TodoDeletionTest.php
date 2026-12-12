@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Todo;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -10,9 +11,18 @@ class TodoDeletionTest extends TestCase
 {
     use RefreshDatabase;
 
+    private User $user;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->user = User::factory()->create();
+        $this->actingAs($this->user);
+    }
+
     public function test_todo_list_displays_a_delete_form_for_each_todo(): void
     {
-        $todo = Todo::create(['task' => '削除するTODO']);
+        $todo = $this->user->todos()->create(['task' => '削除するTODO']);
 
         $this->get(route('todos.index'))
             ->assertOk()
@@ -23,10 +33,11 @@ class TodoDeletionTest extends TestCase
 
     public function test_deleting_a_todo_removes_only_that_todo(): void
     {
-        $todoToDelete = Todo::create(['task' => '削除するTODO']);
-        $todoToKeep = Todo::create(['task' => '残すTODO']);
+        $todoToDelete = $this->user->todos()->create(['task' => '削除するTODO']);
+        $todoToKeep = $this->user->todos()->create(['task' => '残すTODO']);
 
-        $this->delete(route('todos.destroy', $todoToDelete))
+        $this->from(route('todos.index'))
+            ->delete(route('todos.destroy', $todoToDelete))
             ->assertRedirect(route('todos.index'));
 
         $this->assertDatabaseMissing('todos', ['id' => $todoToDelete->id]);

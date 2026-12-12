@@ -15,7 +15,7 @@ class TodoController extends Controller
     {
         $filter = $request->query('filter', 'all');
 
-        $todos = Todo::query()
+        $todos = $request->user()->todos()
             ->when($filter === 'active', fn ($query) => $query->where('is_completed', false))
             ->when($filter === 'completed', fn ($query) => $query->where('is_completed', true))
             ->orderByRaw('due_date IS NULL')
@@ -31,7 +31,7 @@ class TodoController extends Controller
      */
     public function store(TodoRequest $request)
     {
-        Todo::create($request->validated());
+        $request->user()->todos()->create($request->validated());
 
         return redirect()->route('todos.index');
     }
@@ -39,8 +39,10 @@ class TodoController extends Controller
     /**
      * 編集画面の表示
      */
-    public function edit(Todo $todo)
+    public function edit(Request $request, Todo $todo)
     {
+        $todo = $request->user()->todos()->findOrFail($todo->id);
+
         return view('todos.edit', compact('todo'));
     }
 
@@ -49,6 +51,7 @@ class TodoController extends Controller
      */
     public function update(TodoRequest $request, Todo $todo)
     {
+        $todo = $request->user()->todos()->findOrFail($todo->id);
         $todo->update($request->validated());
 
         return redirect()->route('todos.index');
@@ -57,8 +60,9 @@ class TodoController extends Controller
     /**
      * TODOの削除
      */
-    public function destroy(Todo $todo)
+    public function destroy(Request $request, Todo $todo)
     {
+        $todo = $request->user()->todos()->findOrFail($todo->id);
         $todo->delete();
 
         return back();
@@ -67,8 +71,9 @@ class TodoController extends Controller
     /**
      * 完了／未完了の切り替え
      */
-    public function toggle(Todo $todo)
+    public function toggle(Request $request, Todo $todo)
     {
+        $todo = $request->user()->todos()->findOrFail($todo->id);
         $todo->update([
             'is_completed' => ! $todo->is_completed,
         ]);

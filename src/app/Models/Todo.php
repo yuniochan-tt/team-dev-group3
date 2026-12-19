@@ -11,6 +11,7 @@ class Todo extends Model
         'task',
         'is_completed',
         'due_date',
+        'category',
     ];
 
     protected function casts(): array

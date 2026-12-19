@@ -19,22 +19,41 @@
            value="{{ old('task') }}" maxlength="255" required>
     <input type="date" name="due_date" class="form-control" style="max-width: 11rem;"
            value="{{ old('due_date') }}">
+    <select name="category" class="form-select" style="max-width: 10rem;">
+        <option value="">カテゴリなし</option>
+        <option value="work" @selected(old('category') === 'work')>仕事</option>
+        <option value="study" @selected(old('category') === 'study')>学習</option>
+        <option value="personal" @selected(old('category') === 'personal')>個人</option>
+    </select>
     <button type="submit" class="btn btn-primary text-nowrap">追加</button>
 </form>
 
 <h2 class="h5">やること一覧</h2>
+<form method="GET" action="{{ route('todos.index') }}" class="d-flex gap-2 mb-3">
+    @if ($filter !== 'all')
+        <input type="hidden" name="filter" value="{{ $filter }}">
+    @endif
+    <select name="category" class="form-select" style="max-width: 12rem;">
+        <option value="">すべてのカテゴリ</option>
+        <option value="work" @selected($category === 'work')>仕事</option>
+        <option value="study" @selected($category === 'study')>学習</option>
+        <option value="personal" @selected($category === 'personal')>個人</option>
+    </select>
+    <button type="submit" class="btn btn-outline-primary">絞り込む</button>
+</form>
+
 <ul class="nav nav-pills mb-3">
     <li class="nav-item">
         <a class="nav-link {{ $filter === 'all' ? 'active' : '' }}"
-           href="{{ route('todos.index') }}">すべて</a>
+           href="{{ route('todos.index', array_filter(['category' => $category])) }}">すべて</a>
     </li>
     <li class="nav-item">
         <a class="nav-link {{ $filter === 'active' ? 'active' : '' }}"
-           href="{{ route('todos.index', ['filter' => 'active']) }}">未完了</a>
+           href="{{ route('todos.index', array_filter(['filter' => 'active', 'category' => $category])) }}">未完了</a>
     </li>
     <li class="nav-item">
         <a class="nav-link {{ $filter === 'completed' ? 'active' : '' }}"
-           href="{{ route('todos.index', ['filter' => 'completed']) }}">完了済み</a>
+           href="{{ route('todos.index', array_filter(['filter' => 'completed', 'category' => $category])) }}">完了済み</a>
     </li>
 </ul>
 
@@ -45,6 +64,12 @@
                 {{ $todo->task }}
                 @if ($todo->due_date)
                     <small class="text-muted">（期限：{{ $todo->due_date->format('Y/m/d') }}）</small>
+                @endif
+                @if ($todo->category)
+                    @php
+                        $categoryLabels = ['work' => '仕事', 'study' => '学習', 'personal' => '個人'];
+                    @endphp
+                    <span class="badge text-bg-secondary">{{ $categoryLabels[$todo->category] }}</span>
                 @endif
             </span>
 

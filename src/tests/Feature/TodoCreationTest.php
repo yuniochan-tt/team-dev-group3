@@ -67,4 +67,65 @@ class TodoCreationTest extends TestCase
 
         $this->assertSame(0, Todo::count());
     }
+
+    public function test_todo_can_be_created_with_category(): void
+    {
+        $this->post(route('todos.store'), [
+            'task' => '資料を準備する',
+            'category' => 'work',
+        ])->assertRedirect(route('todos.index'));
+
+        $this->assertDatabaseHas('todos', [
+            'task' => '資料を準備する',
+            'category' => 'work',
+            'user_id' => $this->user->id,
+        ]);
+
+        $this->get(route('todos.index'))
+            ->assertOk()
+            ->assertSee('仕事');
+    }
+
+    public function test_todo_category_can_be_filtered_and_updated(): void
+    {
+        $workTodo = $this->user->todos()->create([
+            'task' => '仕事のタスク',
+            'category' => 'work',
+        ]);
+        $studyTodo = $this->user->todos()->create([
+            'task' => '学習のタスク',
+            'category' => 'study',
+        ]);
+
+        $this->get(route('todos.index', ['category' => 'work']))
+            ->assertOk()
+            ->assertSee('仕事のタスク')
+            ->assertDontSee('学習のタスク');
+
+        $this->put(route('todos.update', $workTodo), [
+            'task' => '仕事のタスク（変更）',
+            'category' => 'personal',
+        ])->assertRedirect(route('todos.index'));
+
+        $this->assertDatabaseHas('todos', [
+            'id' => $workTodo->id,
+            'task' => '仕事のタスク（変更）',
+            'category' => 'personal',
+        ]);
+
+        $this->assertSame('study', $studyTodo->category);
+    }
+
+    public function test_todo_category_must_be_a_supported_value(): void
+    {
+        $this->from(route('todos.index'))
+            ->post(route('todos.store'), [
+                'task' => '不正なカテゴリ',
+                'category' => 'other',
+            ])
+            ->assertRedirect(route('todos.index'))
+            ->assertSessionHasErrors('category');
+
+        $this->assertDatabaseMissing('todos', ['task' => '不正なカテゴリ']);
+    }
 }

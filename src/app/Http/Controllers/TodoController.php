@@ -14,10 +14,12 @@ class TodoController extends Controller
     public function index(Request $request)
     {
         $filter = $request->query('filter', 'all');
+        $category = $request->query('category');
 
         $todos = $request->user()->todos()
             ->when($filter === 'active', fn ($query) => $query->where('is_completed', false))
             ->when($filter === 'completed', fn ($query) => $query->where('is_completed', true))
+            ->when(in_array($category, ['work', 'study', 'personal'], true), fn ($query) => $query->where('category', $category))
             ->orderByRaw('due_date IS NULL')
             ->orderBy('due_date')
             ->latest()

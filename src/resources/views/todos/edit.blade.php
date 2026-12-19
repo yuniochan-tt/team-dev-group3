@@ -30,12 +30,11 @@
     </div>
 
     <div class="mb-3">
-        <label for="category" class="form-label">カテゴリ</label>
-        <select id="category" name="category" class="form-select">
-            <option value="" @selected(old('category', $todo->category) === null)>カテゴリなし</option>
-            <option value="work" @selected(old('category', $todo->category) === 'work')>仕事</option>
-            <option value="study" @selected(old('category', $todo->category) === 'study')>学習</option>
-            <option value="personal" @selected(old('category', $todo->category) === 'personal')>個人</option>
+        <label for="priority" class="form-label">優先度</label>
+        <select id="priority" name="priority" class="form-select" required>
+            @foreach ($priorities as $value => $label)
+                <option value="{{ $value }}" @selected(old('priority', $todo->priority) === $value)>{{ $label }}</option>
+            @endforeach
         </select>
     </div>
 

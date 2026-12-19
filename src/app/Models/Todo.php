@@ -7,11 +7,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Todo extends Model
 {
+    public const PRIORITIES = [
+        'low' => '低',
+        'medium' => '中（通常）',
+        'high' => '高',
+    ];
+
     protected $fillable = [
         'task',
         'is_completed',
         'due_date',
-        'category',
+        'priority',
     ];
 
     protected function casts(): array

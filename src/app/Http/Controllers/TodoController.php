@@ -25,7 +25,11 @@ class TodoController extends Controller
             ->latest()
             ->get();
 
-        return view('todos.index', compact('todos', 'filter', 'category'));
+        return view('todos.index', [
+            'todos' => $todos,
+            'filter' => $filter,
+            'priorities' => Todo::PRIORITIES,
+        ]);
     }
 
     /**
@@ -45,7 +49,10 @@ class TodoController extends Controller
     {
         $todo = $request->user()->todos()->findOrFail($todo->id);
 
-        return view('todos.edit', compact('todo'));
+        return view('todos.edit', [
+            'todo' => $todo,
+            'priorities' => Todo::PRIORITIES,
+        ]);
     }
 
     /**

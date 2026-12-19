@@ -13,11 +13,18 @@ class Todo extends Model
         'high' => '高',
     ];
 
+    public const CATEGORIES = [
+        'work' => '仕事',
+        'study' => '学習',
+        'personal' => '個人',
+    ];
+
     protected $fillable = [
         'task',
         'is_completed',
         'due_date',
         'priority',
+        'category',
     ];
 
     protected function casts(): array

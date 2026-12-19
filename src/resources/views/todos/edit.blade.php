@@ -38,6 +38,16 @@
         </select>
     </div>
 
+    <div class="mb-3">
+        <label for="category" class="form-label">カテゴリ</label>
+        <select id="category" name="category" class="form-select">
+            <option value="">カテゴリなし</option>
+            @foreach ($categories as $value => $label)
+                <option value="{{ $value }}" @selected(old('category', $todo->category) === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </div>
+
     <button type="submit" class="btn btn-primary">更新</button>
     <a href="{{ route('todos.index') }}" class="btn btn-link">キャンセル</a>
 </form>

@@ -28,6 +28,8 @@ class TodoController extends Controller
         return view('todos.index', [
             'todos' => $todos,
             'filter' => $filter,
+            'category' => $category,
+            'categories' => Todo::CATEGORIES,
             'priorities' => Todo::PRIORITIES,
         ]);
     }
@@ -51,6 +53,7 @@ class TodoController extends Controller
 
         return view('todos.edit', [
             'todo' => $todo,
+            'categories' => Todo::CATEGORIES,
             'priorities' => Todo::PRIORITIES,
         ]);
     }

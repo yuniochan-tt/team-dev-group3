@@ -19,6 +19,12 @@
            value="{{ old('task') }}" maxlength="255" required>
     <input type="date" name="due_date" class="form-control" style="max-width: 11rem;"
            value="{{ old('due_date') }}">
+    <select name="category" class="form-select" style="max-width: 10rem;">
+        <option value="">カテゴリなし</option>
+        @foreach ($categories as $value => $label)
+            <option value="{{ $value }}" @selected(old('category') === $value)>{{ $label }}</option>
+        @endforeach
+    </select>
     <select name="priority" class="form-select" style="max-width: 10rem;" required>
         @foreach ($priorities as $value => $label)
             <option value="{{ $value }}" @selected(old('priority', 'medium') === $value)>{{ $label }}</option>
@@ -68,10 +74,7 @@
                     <small class="text-muted">（期限：{{ $todo->due_date->format('Y/m/d') }}）</small>
                 @endif
                 @if ($todo->category)
-                    @php
-                        $categoryLabels = ['work' => '仕事', 'study' => '学習', 'personal' => '個人'];
-                    @endphp
-                    <span class="badge text-bg-secondary">{{ $categoryLabels[$todo->category] }}</span>
+                    <span class="badge text-bg-secondary">{{ $categories[$todo->category] }}</span>
                 @endif
             </span>
 

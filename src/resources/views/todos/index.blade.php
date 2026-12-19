@@ -19,6 +19,11 @@
            value="{{ old('task') }}" maxlength="255" required>
     <input type="date" name="due_date" class="form-control" style="max-width: 11rem;"
            value="{{ old('due_date') }}">
+    <select name="priority" class="form-select" style="max-width: 10rem;" required>
+        @foreach ($priorities as $value => $label)
+            <option value="{{ $value }}" @selected(old('priority', 'medium') === $value)>{{ $label }}</option>
+        @endforeach
+    </select>
     <button type="submit" class="btn btn-primary text-nowrap">追加</button>
 </form>
 
@@ -43,6 +48,9 @@
         <li class="list-group-item d-flex justify-content-between align-items-center">
             <span class="{{ $todo->is_completed ? 'text-decoration-line-through text-muted' : '' }}">
                 {{ $todo->task }}
+                <span class="badge {{ $todo->priority === 'high' ? 'bg-danger' : ($todo->priority === 'low' ? 'bg-secondary' : 'bg-primary') }}">
+                    {{ $priorities[$todo->priority] }}
+                </span>
                 @if ($todo->due_date)
                     <small class="text-muted">（期限：{{ $todo->due_date->format('Y/m/d') }}）</small>
                 @endif

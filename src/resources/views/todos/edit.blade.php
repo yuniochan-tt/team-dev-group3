@@ -29,6 +29,15 @@
                value="{{ old('due_date', $todo->due_date?->format('Y-m-d')) }}">
     </div>
 
+    <div class="mb-3">
+        <label for="priority" class="form-label">優先度</label>
+        <select id="priority" name="priority" class="form-select" required>
+            @foreach ($priorities as $value => $label)
+                <option value="{{ $value }}" @selected(old('priority', $todo->priority) === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </div>
+
     <button type="submit" class="btn btn-primary">更新</button>
     <a href="{{ route('todos.index') }}" class="btn btn-link">キャンセル</a>
 </form>

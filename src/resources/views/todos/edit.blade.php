@@ -29,6 +29,16 @@
                value="{{ old('due_date', $todo->due_date?->format('Y-m-d')) }}">
     </div>
 
+    <div class="mb-3">
+        <label for="category" class="form-label">カテゴリ</label>
+        <select id="category" name="category" class="form-select">
+            <option value="" @selected(old('category', $todo->category) === null)>カテゴリなし</option>
+            <option value="work" @selected(old('category', $todo->category) === 'work')>仕事</option>
+            <option value="study" @selected(old('category', $todo->category) === 'study')>学習</option>
+            <option value="personal" @selected(old('category', $todo->category) === 'personal')>個人</option>
+        </select>
+    </div>
+
     <button type="submit" class="btn btn-primary">更新</button>
     <a href="{{ route('todos.index') }}" class="btn btn-link">キャンセル</a>
 </form>

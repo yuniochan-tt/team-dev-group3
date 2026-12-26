@@ -34,7 +34,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('todos.index'));
+        return redirect()->intended(route('dashboard'))
+            ->with('welcome', $request->user()->name);
     }
 
     public function destroy(Request $request): RedirectResponse

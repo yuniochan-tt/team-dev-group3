@@ -17,7 +17,9 @@ class AuthenticationTest extends TestCase
             ->assertOk()
             ->assertSee('name="name"', false)
             ->assertSee('name="email"', false)
-            ->assertSee('name="password_confirmation"', false);
+            ->assertSee('name="password_confirmation"', false)
+            ->assertSee('id="confirm-screen"', false)
+            ->assertSee('data-i18n="continueButton"', false);
     }
 
     public function test_user_can_register_and_is_logged_in(): void
@@ -27,13 +29,18 @@ class AuthenticationTest extends TestCase
             'email' => 'test@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertRedirect(route('todos.index'));
+        ])->assertRedirect(route('dashboard'))
+            ->assertSessionHas('welcome', 'Test User');
 
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', [
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+        $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('id="welcome-toast"', false)
+            ->assertSee('ようこそ、Test Userさん！');
         $this->assertTrue(Hash::check(
             'password123',
             User::where('email', 'test@example.com')->firstOrFail()->password
@@ -67,7 +74,8 @@ class AuthenticationTest extends TestCase
         $this->post(route('login'), [
             'email' => $user->email,
             'password' => 'password123',
-        ])->assertRedirect(route('todos.index'));
+        ])->assertRedirect(route('dashboard'))
+            ->assertSessionHas('welcome', $user->name);
 
         $this->assertAuthenticatedAs($user);
     }

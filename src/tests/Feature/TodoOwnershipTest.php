@@ -12,6 +12,8 @@ class TodoOwnershipTest extends TestCase
 
     public function test_guests_are_redirected_from_todo_routes(): void
     {
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->get(route('categories.index'))->assertRedirect(route('login'));
         $this->get(route('todos.index'))->assertRedirect(route('login'));
         $this->post(route('todos.store'), ['task' => 'Guest TODO'])->assertRedirect(route('login'));
     }

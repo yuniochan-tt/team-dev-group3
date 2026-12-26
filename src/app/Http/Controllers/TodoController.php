@@ -9,6 +9,52 @@ use Illuminate\Validation\Rule;
 
 class TodoController extends Controller
 {
+    public function dashboard(Request $request)
+    {
+        $userTodos = $request->user()->todos();
+        $totalCount = (clone $userTodos)->count();
+        $activeCount = (clone $userTodos)->where('is_completed', false)->count();
+        $completedCount = $totalCount - $activeCount;
+        $categoryCounts = array_merge(
+            array_fill_keys(array_keys(Todo::CATEGORIES), 0),
+            (clone $userTodos)
+                ->select('category')
+                ->selectRaw('COUNT(*) as total')
+                ->groupBy('category')
+                ->pluck('total', 'category')
+                ->all()
+        );
+
+        return view('todos.dashboard', [
+            'activeCount' => $activeCount,
+            'categories' => Todo::CATEGORIES,
+            'categoryCounts' => $categoryCounts,
+            'completedCount' => $completedCount,
+            'priorities' => Todo::PRIORITIES,
+            'progressPercent' => $totalCount === 0 ? 0 : (int) round($completedCount / $totalCount * 100),
+            'recentTodos' => (clone $userTodos)->latest()->take(5)->get(),
+            'totalCount' => $totalCount,
+        ]);
+    }
+
+    public function categories(Request $request)
+    {
+        $categoryCounts = array_merge(
+            array_fill_keys(array_keys(Todo::CATEGORIES), 0),
+            $request->user()->todos()
+                ->select('category')
+                ->selectRaw('COUNT(*) as total')
+                ->groupBy('category')
+                ->pluck('total', 'category')
+                ->all()
+        );
+
+        return view('todos.categories', [
+            'categories' => Todo::CATEGORIES,
+            'categoryCounts' => $categoryCounts,
+        ]);
+    }
+
     /**
      * TODO一覧の表示（絞り込み対応）
      */
@@ -57,6 +103,10 @@ class TodoController extends Controller
     public function store(TodoRequest $request)
     {
         $request->user()->todos()->create($request->validated());
+
+        if ($request->input('return_to') === 'dashboard') {
+            return redirect()->route('dashboard');
+        }
 
         return redirect()->route('todos.index');
     }

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Todo;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -28,7 +27,7 @@ class TodoDeletionTest extends TestCase
             ->assertOk()
             ->assertSee('action="'.route('todos.destroy', $todo).'"', false)
             ->assertSee('name="_method" value="DELETE"', false)
-            ->assertSee('本当に削除しますか？', false);
+            ->assertSee('data-confirm-ja="このTODOを削除しますか？"', false);
     }
 
     public function test_deleting_a_todo_removes_only_that_todo(): void

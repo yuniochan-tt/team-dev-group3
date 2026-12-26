@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TodoRequest;
 use App\Models\Todo;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TodoController extends Controller
 {
@@ -13,13 +14,30 @@ class TodoController extends Controller
      */
     public function index(Request $request)
     {
-        $filter = $request->query('filter', 'all');
-        $category = $request->query('category');
+        $filters = array_merge([
+            'keyword' => '',
+            'filter' => 'all',
+            'due_from' => '',
+            'due_to' => '',
+            'priority' => '',
+            'category' => '',
+        ], $request->validate([
+            'keyword' => ['nullable', 'string', 'max:255'],
+            'filter' => ['sometimes', Rule::in(['all', 'active', 'completed'])],
+            'due_from' => ['nullable', 'date'],
+            'due_to' => ['nullable', 'date', 'after_or_equal:due_from'],
+            'priority' => ['nullable', Rule::in(array_keys(Todo::PRIORITIES))],
+            'category' => ['nullable', Rule::in(array_keys(Todo::CATEGORIES))],
+        ]));
 
         $todos = $request->user()->todos()
-            ->when($filter === 'active', fn ($query) => $query->where('is_completed', false))
-            ->when($filter === 'completed', fn ($query) => $query->where('is_completed', true))
-            ->when(in_array($category, ['work', 'study', 'personal'], true), fn ($query) => $query->where('category', $category))
+            ->when($filters['keyword'], fn ($query, $keyword) => $query->where('task', 'like', "%{$keyword}%"))
+            ->when($filters['filter'] === 'active', fn ($query) => $query->where('is_completed', false))
+            ->when($filters['filter'] === 'completed', fn ($query) => $query->where('is_completed', true))
+            ->when($filters['due_from'], fn ($query, $date) => $query->whereDate('due_date', '>=', $date))
+            ->when($filters['due_to'], fn ($query, $date) => $query->whereDate('due_date', '<=', $date))
+            ->when($filters['priority'], fn ($query, $priority) => $query->where('priority', $priority))
+            ->when($filters['category'], fn ($query, $category) => $query->where('category', $category))
             ->orderByRaw('due_date IS NULL')
             ->orderBy('due_date')
             ->latest()
@@ -27,8 +45,7 @@ class TodoController extends Controller
 
         return view('todos.index', [
             'todos' => $todos,
-            'filter' => $filter,
-            'category' => $category,
+            'filters' => $filters,
             'categories' => Todo::CATEGORIES,
             'priorities' => Todo::PRIORITIES,
         ]);

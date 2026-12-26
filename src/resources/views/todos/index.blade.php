@@ -34,33 +34,53 @@
 </form>
 
 <h2 class="h5">やること一覧</h2>
-<form method="GET" action="{{ route('todos.index') }}" class="d-flex gap-2 mb-3">
-    @if ($filter !== 'all')
-        <input type="hidden" name="filter" value="{{ $filter }}">
-    @endif
-    <select name="category" class="form-select" style="max-width: 12rem;">
-        <option value="">すべてのカテゴリ</option>
-        <option value="work" @selected($category === 'work')>仕事</option>
-        <option value="study" @selected($category === 'study')>学習</option>
-        <option value="personal" @selected($category === 'personal')>個人</option>
-    </select>
-    <button type="submit" class="btn btn-outline-primary">絞り込む</button>
+<form method="GET" action="{{ route('todos.index') }}" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <label for="keyword" class="form-label">キーワード</label>
+        <input type="search" id="keyword" name="keyword" class="form-control"
+               value="{{ $filters['keyword'] }}" placeholder="タスク名で検索">
+    </div>
+    <div class="col-md-2">
+        <label for="filter" class="form-label">ステータス</label>
+        <select id="filter" name="filter" class="form-select">
+            <option value="all" @selected($filters['filter'] === 'all')>すべて</option>
+            <option value="active" @selected($filters['filter'] === 'active')>未完了</option>
+            <option value="completed" @selected($filters['filter'] === 'completed')>完了済み</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label for="due_from" class="form-label">期限（開始）</label>
+        <input type="date" id="due_from" name="due_from" class="form-control"
+               value="{{ $filters['due_from'] }}">
+    </div>
+    <div class="col-md-2">
+        <label for="due_to" class="form-label">期限（終了）</label>
+        <input type="date" id="due_to" name="due_to" class="form-control"
+               value="{{ $filters['due_to'] }}">
+    </div>
+    <div class="col-md-2">
+        <label for="priority" class="form-label">優先度</label>
+        <select id="priority" name="priority" class="form-select">
+            <option value="">すべて</option>
+            @foreach ($priorities as $value => $label)
+                <option value="{{ $value }}" @selected($filters['priority'] === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label for="category-filter" class="form-label">カテゴリ</label>
+        <select id="category-filter" name="category" class="form-select">
+            <option value="">すべて</option>
+            @foreach ($categories as $value => $label)
+                <option value="{{ $value }}" @selected($filters['category'] === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary">検索・絞り込み</button>
+        <a href="{{ route('todos.index') }}" class="btn btn-outline-secondary">クリア</a>
+    </div>
 </form>
-
-<ul class="nav nav-pills mb-3">
-    <li class="nav-item">
-        <a class="nav-link {{ $filter === 'all' ? 'active' : '' }}"
-           href="{{ route('todos.index', array_filter(['category' => $category])) }}">すべて</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {{ $filter === 'active' ? 'active' : '' }}"
-           href="{{ route('todos.index', array_filter(['filter' => 'active', 'category' => $category])) }}">未完了</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link {{ $filter === 'completed' ? 'active' : '' }}"
-           href="{{ route('todos.index', array_filter(['filter' => 'completed', 'category' => $category])) }}">完了済み</a>
-    </li>
-</ul>
 
 <ul class="list-group">
     @foreach ($todos as $todo)

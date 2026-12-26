@@ -37,7 +37,7 @@ class RegisteredUserController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->intended(route('todos.index'))
+        return redirect()->intended(route('dashboard'))
             ->with('welcome', $user->name);
     }
 }

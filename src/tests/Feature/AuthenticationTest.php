@@ -29,7 +29,7 @@ class AuthenticationTest extends TestCase
             'email' => 'test@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertRedirect(route('todos.index'))
+        ])->assertRedirect(route('dashboard'))
             ->assertSessionHas('welcome', 'Test User');
 
         $this->assertAuthenticated();
@@ -37,7 +37,7 @@ class AuthenticationTest extends TestCase
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
-        $this->get(route('todos.index'))
+        $this->get(route('dashboard'))
             ->assertOk()
             ->assertSee('id="welcome-toast"', false)
             ->assertSee('ようこそ、Test Userさん！');
@@ -74,7 +74,7 @@ class AuthenticationTest extends TestCase
         $this->post(route('login'), [
             'email' => $user->email,
             'password' => 'password123',
-        ])->assertRedirect(route('todos.index'))
+        ])->assertRedirect(route('dashboard'))
             ->assertSessionHas('welcome', $user->name);
 
         $this->assertAuthenticatedAs($user);

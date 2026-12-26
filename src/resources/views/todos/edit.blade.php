@@ -1,54 +1,63 @@
 @extends('layouts.app')
 
+@section('title', 'Todo app — Edit TODO')
+
 @section('content')
-<h1 class="h3 mb-4">TODO編集</h1>
-
-@if ($errors->any())
-    <div class="alert alert-danger">
-        <ul class="mb-0">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
-
-<form action="{{ route('todos.update', $todo) }}" method="POST">
-    @csrf
-    @method('PUT')
-
-    <div class="mb-3">
-        <label for="task" class="form-label">内容</label>
-        <input type="text" id="task" name="task" class="form-control"
-               value="{{ old('task', $todo->task) }}" maxlength="255" required>
+    <div class="page-heading">
+        <div>
+            <p class="page-eyebrow">MAKE IT YOURS</p>
+            <h1 data-i18n="editTitle">TODOを編集</h1>
+            <p data-i18n="editDescription">内容や優先度、期限を見直せます。</p>
+        </div>
+        <a href="{{ route('todos.index') }}" class="secondary-button" data-i18n="cancel">キャンセル</a>
     </div>
 
-    <div class="mb-3">
-        <label for="due_date" class="form-label">期限</label>
-        <input type="date" id="due_date" name="due_date" class="form-control"
-               value="{{ old('due_date', $todo->due_date?->format('Y-m-d')) }}">
-    </div>
+    <section class="panel edit-panel">
+        @if ($errors->any())
+            <div class="alert-errors" role="alert">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
-    <div class="mb-3">
-        <label for="priority" class="form-label">優先度</label>
-        <select id="priority" name="priority" class="form-select" required>
-            @foreach ($priorities as $value => $label)
-                <option value="{{ $value }}" @selected(old('priority', $todo->priority) === $value)>{{ $label }}</option>
-            @endforeach
-        </select>
-    </div>
+        <form action="{{ route('todos.update', $todo) }}" method="POST" class="edit-form">
+            @csrf
+            @method('PUT')
 
-    <div class="mb-3">
-        <label for="category" class="form-label">カテゴリ</label>
-        <select id="category" name="category" class="form-select">
-            <option value="">カテゴリなし</option>
-            @foreach ($categories as $value => $label)
-                <option value="{{ $value }}" @selected(old('category', $todo->category) === $value)>{{ $label }}</option>
-            @endforeach
-        </select>
-    </div>
-
-    <button type="submit" class="btn btn-primary">更新</button>
-    <a href="{{ route('todos.index') }}" class="btn btn-link">キャンセル</a>
-</form>
+            <div class="field">
+                <label for="task" data-i18n="contentLabel">内容</label>
+                <input type="text" id="task" name="task" value="{{ old('task', $todo->task) }}"
+                       maxlength="255" required>
+            </div>
+            <div class="field">
+                <label for="due_date" data-i18n="dueDate">期限</label>
+                <input type="date" id="due_date" name="due_date"
+                       value="{{ old('due_date', $todo->due_date?->format('Y-m-d')) }}">
+            </div>
+            <div class="field">
+                <label for="priority" data-i18n="priority">優先度</label>
+                <select id="priority" name="priority" required>
+                    @foreach ($priorities as $value => $label)
+                        <option value="{{ $value }}" data-priority-key="{{ $value }}" @selected(old('priority', $todo->priority) === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="field">
+                <label for="category" data-i18n="category">カテゴリ</label>
+                <select id="category" name="category">
+                    <option value="" data-i18n="categoryNone" @selected(old('category', $todo->category) === '')>カテゴリなし</option>
+                    @foreach ($categories as $value => $label)
+                        <option value="{{ $value }}" data-category-key="{{ $value }}" data-default-label="{{ $label }}" @selected(old('category', $todo->category) === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="edit-actions">
+                <button type="submit" class="primary-button" data-i18n="save">更新する</button>
+                <a href="{{ route('todos.index') }}" class="secondary-button" data-i18n="cancel">キャンセル</a>
+            </div>
+        </form>
+    </section>
 @endsection

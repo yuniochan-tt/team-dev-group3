@@ -19,6 +19,6 @@ class ExampleTest extends TestCase
 
         $this->actingAs($user)
             ->get('/')
-            ->assertRedirect(route('todos.index'));
+            ->assertRedirect(route('dashboard'));
     }
 }
